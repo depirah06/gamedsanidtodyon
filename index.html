@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth or Dare</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d1a;--card:#16162a;--border:#2a2a45;
+  --r:#ff4d6d;--p:#7b2fff;--c:#00e5ff;
+  --g:#4ade80;--y:#fbbf24;
+  --text:#f0f0ff;--muted:#888aaa;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.blobs{position:fixed;inset:0;z-index:0;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.14;animation:bf 10s ease-in-out infinite}
+.b1{width:400px;height:400px;background:var(--r);top:-120px;left:-120px}
+.b2{width:360px;height:360px;background:var(--p);bottom:-100px;right:-100px;animation-delay:4s}
+.b3{width:240px;height:240px;background:var(--c);top:45%;left:50%;transform:translate(-50%,-50%);animation-delay:7s}
+@keyframes bf{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+
+/* PAGE SYSTEM */
+.pg{display:none;position:relative;z-index:1;min-height:100vh;flex-direction:column;align-items:center;padding:1.5rem 1.25rem;max-width:500px;margin:0 auto;gap:1.1rem}
+.pg.on{display:flex}
+
+/* COMMON */
+.topbar{width:100%;display:flex;align-items:center;gap:10px}
+.bback{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+.bback:hover{background:var(--border)}
+.ptitle{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px}
+.pr{color:var(--r)}.pp{color:var(--p)}.pc{color:var(--c)}
+
+.card{width:100%;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.25rem}
+.clabel{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
+
+.inp{width:100%;background:#0a0a16;border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;padding:11px 14px;outline:none;transition:border .2s}
+.inp:focus{border-color:var(--p)}
+.inp::placeholder{color:var(--muted)}
+
+.btn{width:100%;padding:13px;border:none;border-radius:11px;font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bpurple{background:linear-gradient(135deg,var(--p),#5a20d4);color:#fff;box-shadow:0 6px 20px rgba(123,47,255,.4)}
+.bred{background:linear-gradient(135deg,var(--r),#c9184a);color:#fff;box-shadow:0 6px 20px rgba(255,77,109,.4)}
+.bgreen{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 6px 20px rgba(34,197,94,.3)}
+.bcyan{background:linear-gradient(135deg,var(--c),#0099bb);color:#0d0d1a;box-shadow:0 6px 20px rgba(0,229,255,.3)}
+.boutline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.boutline:hover:not(:disabled){background:var(--border)}
+.bsm{padding:10px 18px;font-size:14px;border-radius:10px;width:auto}
+
+.or-line{display:flex;align-items:center;gap:10px;width:100%;color:var(--muted);font-size:12px;font-weight:700}
+.or-line::before,.or-line::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.alert{width:100%;background:#1a1030;border:1px solid var(--r);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;color:var(--r);display:none}
+.alert.on{display:block}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#0a0a16;border:1px solid var(--border);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--g);flex-shrink:0}
+.chip button{background:none;border:none;cursor:pointer;color:var(--r);font-size:15px;padding:0;line-height:1}
+
+/* fade in */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.fadeIn{animation:fadeUp .3s ease}
+
+/* =====================
+   HOME
+   ===================== */
+.home-logo{font-size:70px;text-align:center;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.home-h1{font-family:'Bebas Neue',sans-serif;font-size:60px;letter-spacing:4px;text-align:center;background:linear-gradient(135deg,var(--r),var(--p),var(--c));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.home-sub{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center}
+.mode-cards{display:flex;flex-direction:column;gap:12px;width:100%}
+.mcard{display:flex;align-items:center;gap:1rem;padding:1.2rem 1.4rem;border-radius:14px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;color:#fff;text-align:left;width:100%;transition:transform .2s}
+.mcard:hover{transform:translateY(-3px)}
+.mcard:active{transform:scale(.97)}
+.mc-off{background:linear-gradient(135deg,var(--r),#c9184a);box-shadow:0 8px 24px rgba(255,77,109,.35)}
+.mc-on{background:linear-gradient(135deg,var(--p),#5a20d4);box-shadow:0 8px 24px rgba(123,47,255,.35)}
+.mcard .icon{font-size:34px;flex-shrink:0}
+.mcard small{display:block;font-size:12px;font-weight:600;opacity:.7;margin-top:2px}
+
+/* =====================
+   OFFLINE
+   ===================== */
+.tabs{display:flex;gap:6px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px}
+.tab{flex:1;padding:9px;border:none;border-radius:9px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;background:transparent;color:var(--muted);transition:all .25s}
+.tab.atr{background:linear-gradient(135deg,var(--r),#c9184a);color:#fff;box-shadow:0 3px 14px rgba(255,77,109,.4)}
+.tab.ayn{background:linear-gradient(135deg,var(--c),#0099bb);color:#0d0d1a;box-shadow:0 3px 14px rgba(0,229,255,.3)}
+
+.prow{display:flex;gap:8px}
+.prow .inp{flex:1}
+.addbtn{background:var(--p);border:none;border-radius:10px;color:#fff;padding:11px 15px;font-size:20px;cursor:pointer;flex-shrink:0}
+.addbtn:hover{opacity:.85}
+
+.warea{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.wwrap{position:relative;width:220px;height:220px}
+.wptr{position:absolute;top:50%;right:-16px;transform:translateY(-50%);width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:20px solid var(--r)}
+.nomsg{color:var(--muted);font-size:13px;font-weight:600}
+
+.rcard{width:100%;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.5rem;text-align:center;display:none}
+.rcard.on{display:block;animation:fadeUp .35s ease}
+.rwho{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.rtype{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:3px;margin-bottom:8px}
+.rtype.rt{color:var(--c)}.rtype.rd{color:var(--r)}.rtype.ry{color:var(--g)}
+.rtext{font-size:16px;font-weight:700;line-height:1.5;margin-bottom:1.2rem}
+.ynrow{display:flex;gap:10px;justify-content:center}
+.yyes{background:linear-gradient(135deg,#22c55e,#16a34a);border:none;border-radius:10px;color:#fff;padding:11px 28px;font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;cursor:pointer}
+.yno{background:linear-gradient(135deg,var(--r),#c9184a);border:none;border-radius:10px;color:#fff;padding:11px 28px;font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;cursor:pointer}
+
+/* =====================
+   ONLINE LOBBY
+   ===================== */
+
+/* =====================
+   WAITING ROOM
+   ===================== */
+.bigcode{font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:10px;text-align:center;background:linear-gradient(135deg,var(--c),var(--p));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gopt{background:#0a0a16;border:2px solid var(--border);border-radius:13px;padding:1rem;cursor:pointer;text-align:center;font-family:'Nunito',sans-serif;transition:border-color .2s,background .2s}
+.gopt:hover{border-color:var(--p);background:#14142a}
+.gopt.gs{border-color:var(--p);background:#14142a}
+.gopt .gi{font-size:28px;display:block;margin-bottom:5px}
+.gopt .gn{font-weight:800;font-size:14px;color:var(--text)}
+.gopt .gd{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* =====================
+   SUIT GAME
+   ===================== */
+.suit-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.suit-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;color:var(--c);text-align:center}
+.suit-players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.suit-pcard{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:1rem 1.5rem;text-align:center;min-width:120px;transition:border-color .2s}
+.suit-pcard .spname{font-weight:800;font-size:16px;margin-bottom:8px}
+.suit-pcard .choice{font-size:48px;min-height:64px;display:flex;align-items:center;justify-content:center}
+.suit-pcard .spscore{font-size:12px;color:var(--muted);margin-top:6px;font-weight:700}
+.suit-pcard.winner{border-color:var(--y)}
+.suit-pcard.loser{border-color:var(--r)}
+.suit-pcard.elim{opacity:.4;border-color:var(--border)}
+
+.suit-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.suit-choice{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:12px 20px;font-size:36px;cursor:pointer;transition:border-color .2s,transform .15s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.suit-choice:hover{border-color:var(--p);transform:scale(1.08)}
+.suit-choice.picked{border-color:var(--c)}
+.suit-choice span{font-size:12px;font-weight:700;color:var(--muted)}
+.suit-status{font-size:15px;font-weight:700;text-align:center;color:var(--muted);min-height:24px}
+.suit-round{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--y);text-align:center}
+.reveal-area{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem;width:100%;text-align:center;display:none}
+.reveal-area.on{display:block;animation:fadeUp .3s ease}
+
+/* =====================
+   TEBAK KATA GAME
+   ===================== */
+.tk-wrap{width:100%;display:flex;flex-direction:column;gap:1rem}
+.tk-word-display{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:8px;text-align:center;color:var(--c);word-break:break-all}
+.tk-blanks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:.5rem 0}
+.tk-blank{width:38px;height:44px;border-bottom:3px solid var(--border);font-family:'Bebas Neue',sans-serif;font-size:28px;text-align:center;color:var(--text);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.tk-blank.filled{border-color:var(--c);color:var(--c)}
+.tk-blank.wrong{border-color:var(--r);color:var(--r)}
+.tk-hangman{font-size:80px;text-align:center;min-height:100px;display:flex;align-items:center;justify-content:center}
+.tk-hint{font-size:14px;color:var(--muted);font-weight:700;text-align:center}
+.tk-keyboard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tk-key{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-family:'Bebas Neue',sans-serif;font-size:18px;cursor:pointer;color:var(--text);min-width:36px;text-align:center;transition:all .15s}
+.tk-key:hover:not(:disabled){background:var(--p);border-color:var(--p)}
+.tk-key:disabled{opacity:.3;cursor:not-allowed}
+.tk-key.kright{background:var(--g);border-color:var(--g);color:#0d0d1a}
+.tk-key.kwrong{background:var(--r);border-color:var(--r);color:#fff;opacity:.5}
+.tk-lives{display:flex;gap:6px;justify-content:center;font-size:24px}
+.tk-tebakers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tk-tebaker{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px;cursor:pointer;transition:border-color .2s}
+.tk-tebaker:hover{border-color:var(--p)}
+.tk-tebaker.tsel{border-color:var(--c)}
+.tk-tebaker.telim{opacity:.4;pointer-events:none}
+
+/* =====================
+   PUNISHMENT
+   ===================== */
+.pu-loser{font-family:'Bebas Neue',sans-serif;font-size:44px;background:linear-gradient(135deg,var(--r),var(--p));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center}
+.pu-opts{display:flex;flex-direction:column;gap:10px}
+.pu-opt{background:#0a0a16;border:2px solid var(--border);border-radius:13px;padding:1rem 1.25rem;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:'Nunito',sans-serif;transition:border-color .2s}
+.pu-opt:hover{border-color:var(--r)}
+.pu-opt.ps{border-color:var(--r);background:#1a1030}
+.pu-opt .pi{font-size:26px;flex-shrink:0}
+.pu-opt .pn{font-weight:800;font-size:15px;color:var(--text)}
+.pu-opt .pd{font-size:12px;color:var(--muted);margin-top:2px}
+
+.pu-challenge{width:100%;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.5rem;text-align:center;display:none}
+.pu-challenge.on{display:block;animation:fadeUp .35s ease}
+.pu-who{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.pu-type{font-family:'Bebas Neue',sans-serif;font-size:46px;letter-spacing:3px;margin-bottom:10px}
+.pu-type.pt{color:var(--c)}.pu-type.pd2{color:var(--r)}.pu-type.py{color:var(--g)}
+.pu-text{font-size:16px;font-weight:700;line-height:1.6;margin-bottom:1.25rem}
+.pu-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--p);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{display:none;text-align:center;padding:.75rem}
+.loading p{color:var(--muted);font-size:13px;font-weight:600;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- ============ HOME ============ -->
+<div class="pg on" id="pg-home">
+  <div class="home-logo">🎭</div>
+  <div class="home-h1">Truth or Dare</div>
+  <div class="home-sub">Siap uji keberanian kamu?</div>
+  <div style="color:var(--muted);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center">Pilih Mode</div>
+  <div class="mode-cards">
+    <button class="mcard mc-off" onclick="go('pg-offline')">
+      <span class="icon">📱</span>
+      <div>Mode Offline<small>Putar roda · Truth or Dare · tanpa internet</small></div>
+    </button>
+    <button class="mcard mc-on" onclick="go('pg-lobby')">
+      <span class="icon">🌐</span>
+      <div>Mode Online<small>Main game bareng · yang kalah kena hukuman</small></div>
+    </button>
+  </div>
+</div>
+
+<!-- ============ OFFLINE ============ -->
+<div class="pg" id="pg-offline">
+  <div class="topbar">
+    <button class="bback" onclick="go('pg-home')">← Kembali</button>
+    <div class="ptitle pr">📱 MODE OFFLINE</div>
+  </div>
+  <div class="tabs">
+    <button class="tab atr" id="tab-tod" onclick="offTab('tod')">🎭 Truth or Dare</button>
+    <button class="tab" id="tab-yn" onclick="offTab('yn')">✅ Yes or No</button>
+  </div>
+  <div class="card">
+    <div class="clabel">👥 Pemain</div>
+    <div class="prow">
+      <input class="inp" id="offInp" placeholder="Nama pemain..." maxlength="20" onkeydown="if(event.key==='Enter')offAdd()">
+      <button class="addbtn" onclick="offAdd()">+</button>
+    </div>
+    <div class="chips" id="offChips" style="margin-top:10px"></div>
+  </div>
+  <div class="warea">
+    <div class="wwrap" id="offWW" style="display:none">
+      <canvas id="offCv" width="220" height="220"></canvas>
+      <div class="wptr"></div>
+    </div>
+    <p class="nomsg" id="offNom">Tambah minimal 1 pemain dulu</p>
+    <button class="btn bred" id="offSpin" onclick="offDoSpin()" disabled>🎲 Putar!</button>
+  </div>
+  <div class="rcard" id="offRes">
+    <div class="rwho" id="offRWho"></div>
+    <div class="rtype" id="offRType"></div>
+    <div class="rtext" id="offRText"></div>
+    <div id="offRAction"></div>
+  </div>
+</div>
+
+<!-- ============ ONLINE LOBBY ============ -->
+<div class="pg" id="pg-lobby">
+  <div class="topbar">
+    <button class="bback" onclick="go('pg-home')">← Kembali</button>
+    <div class="ptitle pp">🌐 MODE ONLINE</div>
+  </div>
+  <div class="card">
+    <div class="clabel">Nama kamu</div>
+    <input class="inp" id="lbName" placeholder="Masukkan namamu..." maxlength="20">
+  </div>
+  <div class="alert" id="lbAlert"></div>
+  <button class="btn bpurple" onclick="onCreate()">🏠 Buat Room Baru</button>
+  <div class="or-line">ATAU</div>
+  <div class="card">
+    <div class="clabel">Gabung Room</div>
+    <input class="inp" id="lbCode" placeholder="Kode room (4 huruf)..." maxlength="4"
+      style="text-transform:uppercase;letter-spacing:6px;font-family:'Bebas Neue',sans-serif;font-size:22px"
+      onkeydown="if(event.key==='Enter')onJoin()">
+    <br><br>
+    <button class="btn boutline" onclick="onJoin()">🚀 Gabung</button>
+  </div>
+</div>
+
+<!-- ============ WAITING ROOM ============ -->
+<div class="pg" id="pg-wait">
+  <div class="topbar">
+    <button class="bback" onclick="leaveRoom()">← Keluar</button>
+    <div class="ptitle pp">🕐 WAITING</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="clabel">Kode Room</div>
+    <div class="bigcode" id="wCode">----</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px">Bagikan ke teman-temanmu</p>
+  </div>
+  <div class="card">
+    <div class="clabel">Pemain (<span id="wCount">0</span>)</div>
+    <div class="chips" id="wPlayers"></div>
+  </div>
+  <div class="card">
+    <div class="clabel">🎮 Pilih Game</div>
+    <div class="gopts">
+      <div class="gopt gs" id="go-suit" onclick="onSelGame('suit')">
+        <span class="gi">✌️</span>
+        <div class="gn">Suit / Hom Pim Pa</div>
+        <div class="gd">Adu suit antar pemain</div>
+      </div>
+      <div class="gopt" id="go-tk" onclick="onSelGame('tk')">
+        <span class="gi">🔤</span>
+        <div class="gn">Tebak Kata</div>
+        <div class="gd">Tebak kata yang tersembunyi</div>
+      </div>
+    </div>
+  </div>
+  <div id="wHostBtn" style="width:100%">
+    <button class="btn bgreen" onclick="onStart()">▶ Mulai Game!</button>
+  </div>
+  <div id="wGuestMsg" style="text-align:center;color:var(--muted);font-size:14px;font-weight:700;width:100%">
+    ⏳ Menunggu host memulai...
+  </div>
+</div>
+
+<!-- ============ SUIT GAME ============ -->
+<div class="pg" id="pg-suit">
+  <div class="topbar">
+    <button class="bback" onclick="go('pg-home')">🏠</button>
+    <div class="ptitle pc">✌️ SUIT</div>
+  </div>
+  <div class="suit-wrap">
+    <div class="suit-round" id="sRound">Ronde 1</div>
+    <div class="suit-status" id="sStatus">Pilih pilihan kamu!</div>
+    <div class="suit-players" id="sPlayers"></div>
+    <div class="suit-btns" id="sBtns">
+      <button class="suit-choice" onclick="suitPick('✊')" id="sc-rock">✊<span>Batu</span></button>
+      <button class="suit-choice" onclick="suitPick('✋')" id="sc-paper">✋<span>Kertas</span></button>
+      <button class="suit-choice" onclick="suitPick('✌️')" id="sc-scissors">✌️<span>Gunting</span></button>
+    </div>
+    <div class="reveal-area" id="sReveal">
+      <div id="sRevealContent"></div>
+      <br>
+      <button class="btn bpurple" id="sNextBtn" onclick="suitNext()">Lanjut ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TEBAK KATA GAME ============ -->
+<div class="pg" id="pg-tk">
+  <div class="topbar">
+    <button class="bback" onclick="go('pg-home')">🏠</button>
+    <div class="ptitle pc">🔤 TEBAK KATA</div>
+  </div>
+  <div class="tk-wrap">
+    <div class="tk-hangman" id="tkHang">🙂</div>
+    <div class="tk-lives" id="tkLives"></div>
+    <div class="tk-hint" id="tkHint"></div>
+    <div class="tk-blanks" id="tkBlanks"></div>
+    <div class="card" style="padding:1rem">
+      <div class="clabel">🎯 Siapa yang menebak?</div>
+      <div class="tk-tebakers" id="tkTebakers"></div>
+    </div>
+    <div class="tk-keyboard" id="tkKeyboard"></div>
+    <div class="card" id="tkResultCard" style="text-align:center;display:none">
+      <div id="tkResultText" style="font-size:17px;font-weight:800;margin-bottom:1rem"></div>
+      <button class="btn bpurple" onclick="tkNextRound()">Ronde Berikutnya ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PUNISHMENT ============ -->
+<div class="pg" id="pg-punish">
+  <div class="topbar">
+    <button class="bback" onclick="go('pg-home')">🏠</button>
+    <div class="ptitle pr">💀 HUKUMAN</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Yang Kalah</p>
+    <div class="pu-loser" id="puLoser">---</div>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px">Pemenang pilih jenis hukumannya!</p>
+  </div>
+  <div class="card">
+    <div class="clabel">Pilih Jenis Hukuman</div>
+    <div class="pu-opts">
+      <button class="pu-opt ps" id="pu-tod" onclick="selPunish('tod')">
+        <span class="pi">🎭</span>
+        <div><div class="pn">Truth or Dare</div><div class="pd">Jawab jujur atau lakukan tantangan</div></div>
+      </button>
+      <button class="pu-opt" id="pu-yn" onclick="selPunish('yn')">
+        <span class="pi">✅</span>
+        <div><div class="pn">Yes or No</div><div class="pd">Jawab pertanyaan super jujur</div></div>
+      </button>
+    </div>
+  </div>
+  <button class="btn bred" onclick="execPunish()">🚨 Eksekusi Hukuman!</button>
+  <div class="pu-challenge" id="puCard">
+    <div class="pu-who" id="puWho"></div>
+    <div class="pu-type" id="puType"></div>
+    <div class="pu-text" id="puText"></div>
+    <div class="loading" id="puLoad"><div class="spinner"></div><p>AI memilih hukuman...</p></div>
+    <div class="pu-btns" id="puBtns"></div>
+  </div>
+</div>
+
+<script type="module">
+// ─────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────
+function go(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+// ─────────────────────────────────────────
+// OFFLINE BANK DATA (TRUTH & DARE KAMU TETEP ADA DI SINI)
+// ─────────────────────────────────────────
+let offPlayers=[],offMode='tod',offAngle=0,offSpinning=false;
+const TRUTHS=["Apa hal paling memalukan yang pernah kamu lakukan?",
+"Siapa yang paling kamu suka di antara orang-orang di sini?",
+"Apa kebohongan terbesar ke orang tua?",
+"Kapan terakhir kali kamu nangis dan kenapa?",
+"Apa yang paling kamu sesali?",
+"Pernah suka orang yang sudah punya pasangan?",
+"Apa kebiasaan buruk rahasiamu?",
+"Apa yang kamu takuti tapi malu diakui?",
+"Pernah bohong ke sahabat? Soal apa?",
+"Siapa yang pertama kamu hubungi saat ada masalah?",
+"Kalau bisa jadi orang lain di sini 1 hari, siapa?",
+"Apa rahasia yang belum pernah kamu ceritakan?",
+"Siapa orang yang diam-diam kamu suka?", "Pernah bohong ke sahabatmu?", "Apa hal paling memalukan yang pernah kamu lakukan?", "Siapa mantan yang paling bikin kamu gagal move on?", "Apa kebiasaan burukmu yang orang lain nggak tahu?",
+"Apa hal paling aneh yang pernah kamu makan?", "Pernah jatuh cinta sama guru/dosen?", "Siapa orang yang paling sering bikin kamu marah?", "Apa rahasia terbesar yang belum pernah kamu ceritakan?", "Pernah stalking mantan di media sosial?",
+"Apa ketakutan terbesar dalam hidupmu?", "Pernah ketahuan nyontek?", "Apa hal paling bodoh yang pernah kamu lakukan demi cinta?", "Siapa orang yang paling sering kamu chat?", "Pernah pura-pura sakit biar nggak sekolah/kerja?",
+"Apa kebohongan terbesar yang pernah kamu buat?", "Pernah suka sama sahabat sendiri?", "Apa hal paling romantis yang pernah kamu alami?", "Pernah nangis gara-gara film?", "Siapa orang yang paling kamu percaya?",
+"Siapa orang yang paling sering muncul di mimpi kamu?", "Apa hal yang bikin kamu paling malu kalau diingat?", "Pernah mimpi aneh tentang orang yang kamu kenal?", "Apa hal paling kocak yang pernah kamu lakukan di depan umum?", "Siapa orang yang paling bikin kamu insecure?",
+"Pernah jatuh cinta pada pandangan pertama?", "Apa hal yang bikin kamu paling bahagia?", "Siapa orang yang paling kamu rindukan sekarang?", "Apa hal paling gila yang pernah kamu lakukan demi uang?", "Pernah ngirim chat ke orang yang salah?",
+"Apa hal paling random yang pernah kamu lakukan?", "Pernah ketahuan bohong sama orang tua?", "Apa hal paling bodoh yang pernah kamu percaya?", "Siapa orang yang paling sering kamu kepoin?", "Apa hal paling aneh yang ada di kamarmu?",
+"Siapa orang yang paling bikin kamu ketawa?", "Apa hal paling aneh yang pernah kamu koleksi?", "Pernah suka sama orang yang udah punya pasangan?", "Apa hal paling cringe yang pernah kamu posting?", "Siapa orang yang paling bikin kamu nervous?",
+"Siapa orang yang paling sering kamu pikirkan?", "Apa hal paling bikin kamu malu di sekolah/kerja?", "Pernah salah panggil nama orang?", "Apa hal paling aneh yang pernah kamu lakukan saat sendirian?", "Apa hal paling aneh yang pernah kamu lakukan saat sendirian?",
+"Siapa orang yang paling bikin kamu deg-degan?", "Siapa orang yang paling bikin kamu deg-degan?", "Apa hal paling bikin kamu takut ketahuan?", "Apa hal paling aneh yang pernah kamu lakukan demi perhatian?", "Apa hal paling aneh yang pernah kamu lakukan demi perhatian?",
+];
+const DARES=["Nyanyi lagu favorit dengan suara penuh selama 30 detik!",
+"Kirim pesan 'aku kangen kamu' ke kontak nomor 5 di HP!",
+"Lakukan 10 push-up sekarang!","Bicara dengan aksen asing selama 2 ronde!",
+"Tunjukkan foto paling konyol di galeri HP!","Tari bebas selama 1 menit!",
+"Telepon seseorang bilang 'aku sayang kamu' lalu tutup!",
+"Tirukan gaya jalan orang terkenal sampai orang tebak!",
+"Post selfie paling aneh ke story 10 menit!",
+"Ceritakan mimpi paling aneh yang pernah dialami!",
+"Nyanyi lagu dangdut dengan suara keras",
+"Kirim pesan “Aku kangen kamu” ke orang random di kontak.",
+"Joget TikTok di depan semua orang.",
+"Makan cabai rawit tanpa minum.",
+"Telepon mantan dan bilang “Aku masih sayang”.",
+"Selfie dengan ekspresi paling jelek.",
+"Bikin status “Aku cinta kamu” di media sosial.",
+"Jalan mundur selama 2 menit.",
+"Tirukan suara hewan selama 1 menit.",
+"Kirim voice note nyanyi ke grup WhatsApp.",
+"Push up 20 kali sekarang.",
+"Baca puisi cinta dengan gaya lebay.",
+"Kirim chat “Aku suka kamu” ke sahabat.",
+"Joget sambil nyanyi lagu anak-anak.",
+"Makan bawang mentah.",
+"Tirukan gaya guru/dosen favoritmu.",
+"Kirim emoji random ke 5 orang di kontak.",
+"Bikin pantun dadakan.",
+"Nyanyi lagu romantis ke orang di sebelahmu.",
+"Kirim pesan “Aku lapar” ke orang random.",
+"Tirukan gaya selebgram.",
+"Bikin suara ketawa paling aneh.",
+"Kirim foto kaki ke grup.",
+"Joget sambil lompat-lompat.",
+"Kirim pesan “Aku sayang kamu” ke orang tua.",
+"Tirukan gaya artis terkenal.",
+"Nyanyi lagu nasional dengan gaya rock.",
+"Kirim pesan “Aku butuh kamu” ke teman dekat.",
+"Bikin status “Aku jomblo bahagia”.",
+"Tirukan gaya orang marah.",
+"Joget sambil tutup mata.",
+"Kirim pesan “Aku cinta kamu” ke orang random.",
+"Nyanyi lagu sedih dengan gaya bahagia.",
+"Tirukan gaya orang nangis.",
+"Kirim pesan “Aku kangen” ke mantan.",
+"Joget sambil ketawa keras.",
+"Nyanyi lagu romantis ke diri sendiri.",
+"Tirukan gaya orang jatuh cinta.",
+"Kirim pesan “Aku butuh pelukan” ke sahabat.",
+"Joget sambil pura-pura jadi robot.",
+"Nyanyi lagu dangdut dengan gaya opera.",
+"Tirukan gaya orang tidur.",
+"Kirim pesan “Aku sayang kamu” ke crush.",
+"Joget sambil pura-pura jadi hewan.",
+"Nyanyi lagu anak-anak dengan gaya rap.",
+"Tirukan gaya orang bingung.",
+"Kirim pesan “Aku cinta kamu” ke orang random.",
+"Joget sambil pura-pura jadi artis.",
+"Nyanyi lagu sedih dengan gaya metal.",
+" Tirukan gaya orang jatuh.", 
+];
+const YNS=["Pernah jatuh di tempat umum dan pura-pura nggak ada yang lihat?",
+"Punya crush yang belum diakui sampai sekarang?",
+"Pernah stalking mantan lebih dari 10 menit?",
+"Kalau ada tombol reset hidup, kamu tekan?",
+"Pernah pura-pura tidur biar nggak disuruh-suruh?",
+"Pernah screenshot percakapan orang tanpa izin?",
+"Masih simpan sesuatu dari mantan?","Pernah pura-pura nggak lihat notif karena males bales?",
+"Kalau bisa tahu pikiran orang lain, kamu mau?",
+"Pernah bohong soal posisi kamu saat ditanya teman?",
+"Kamu pernah ngobrol sama bantal sebelum tidur?",
+"Kamu pernah pura-pura jadi superhero di depan kaca?",
+"Kamu pernah nyanyi di kamar mandi kayak konser?",
+"Kamu pernah bikin dialog imajiner dengan tanaman?",
+"Kamu pernah ketawa sendiri tanpa alasan jelas?",
+"Kamu pernah pura-pura jadi artis terkenal di rumah?",
+"Kamu pernah bikin suara efek film pakai mulut sendiri?",
+"Kamu pernah pura-pura jadi komentator olahraga saat nonton?",
+"Kamu pernah bikin tarian random tanpa musik?",
+"Kamu pernah pura-pura jadi karakter kartun favoritmu?",
+"Kamu pernah ngobrol sama hewan seolah mereka ngerti?",
+"Kamu pernah pura-pura jadi chef saat masak mie instan?",
+"Kamu pernah bikin pidato imajiner di depan cermin?",
+"Kamu pernah pura-pura jadi pembawa acara TV?",
+"Kamu pernah bikin suara hewan random di tempat umum?",
+"Kamu pernah jatuh cinta sama orang yang nggak kenal kamu?",
+"Kamu pernah senyum-senyum sendiri gara-gara ingat gebetan?",
+"Kamu pernah pura-pura nggak peduli padahal cemburu?",
+"Kamu pernah bikin playlist khusus buat orang yang kamu suka?",
+"Kamu pernah mimpi absurd tentang crush (misalnya jadi superhero bareng dia)?",
+"Kamu pernah stalking media sosial gebetan lebih dari 1 jam?",
+"Kamu pernah salah tingkah di depan orang yang kamu suka?",
+"Kamu pernah pura-pura cuek padahal sebenarnya suka banget?",
+"Kamu pernah bikin skenario romantis di kepala sendiri kayak drama Korea?",
+"Kamu pernah berharap dapat pesan romantis dari dia?",
+"Kamu pernah pura-pura nggak suka padahal sebenarnya jatuh cinta?",
+"Kamu pernah deg-degan cuma gara-gara lihat dia online?",
+"Kamu pernah nulis nama dia di buku/notes atau coretan random?",
+"Kamu pernah bayangin kencan absurd (misalnya makan bakso di luar angkasa bareng dia)?",
+"Kamu pernah senyum sendiri gara-gara cuma lihat fotonya?",
+];
+
+function offTab(m){
+  offMode=m;
+  document.getElementById('tab-tod').className='tab'+(m==='tod'?' atr':'');
+  document.getElementById('tab-yn').className='tab'+(m==='yn'?' ayn':'');
+  document.getElementById('offRes').classList.remove('on');
+  offDraw();
+}
+function offAdd(){
+  const v=document.getElementById('offInp').value.trim();
+  if(!v||offPlayers.includes(v))return;
+  offPlayers.push(v);document.getElementById('offInp').value='';
+  offRender();offDraw();offUI();
+}
+function offRm(i){offPlayers.splice(i,1);offRender();offDraw();offUI();}
+function offRender(){
+  document.getElementById('offChips').innerHTML=offPlayers.map((p,i)=>
+    `<div class="chip"><span>${p}</span><button onclick="offRm(${i})">✕</button></div>`).join('');
+}
+function offUI(){
+  const h=offPlayers.length>0;
+  document.getElementById('offSpin').disabled=!h;
+  document.getElementById('offNom').style.display=h?'none':'block';
+  document.getElementById('offWW').style.display=h?'block':'none';
+}
+function offDraw(){
+  if(!offPlayers.length)return;
+  const cv=document.getElementById('offCv'),ctx=cv.getContext('2d');
+  const cx=110,cy=110,r=106,colors=['#ff4d6d','#7b2fff','#00e5ff','#ff6b35','#ffd60a','#4ade80','#f472b6','#818cf8'];
+  const sl=(2*Math.PI)/offPlayers.length;
+  ctx.clearRect(0,0,220,220);
+  offPlayers.forEach((p,i)=>{
+    const s=offAngle+i*sl;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,s,s+sl);
+    ctx.fillStyle=colors[i%colors.length];ctx.fill();
+    ctx.strokeStyle='#0d0d1a';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(s+sl/2);
+    ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 13px Nunito';
+    ctx.fillText(p.length>9?p.slice(0,9)+'…':p,r-8,5);ctx.restore();
+  });
+}
+function offDoSpin(){
+  if(offSpinning||!offPlayers.length)return;
+  offSpinning=true;document.getElementById('offSpin').disabled=true;
+  document.getElementById('offRes').classList.remove('on');
+  const extra=(Math.random()*5+5)*2*Math.PI,tgt=offAngle+extra;
+  const dur=3000,t0=performance.now(),a0=offAngle;
+  function step(now){
+    const t=Math.min((now-t0)/dur,1),e=1-Math.pow(1-t,3);
+    offAngle=a0+(tgt-a0)*e;offDraw();
+    if(t<1){requestAnimationFrame(step);return;}
+    offAngle=tgt;offDraw();offSpinning=false;
+    document.getElementById('offSpin').disabled=false;
+    const sl=(2*Math.PI)/offPlayers.length;
+    const norm=((-offAngle)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+    offShowResult(offPlayers[Math.floor(norm/sl)%offPlayers.length]);
+  }
+  requestAnimationFrame(step);
+}
+function offShowResult(name){
+  const isTr=Math.random()<.5;
+  let q,cls,label;
+  if(offMode==='tod'){
+    q=isTr?TRUTHS[~~(Math.random()*TRUTHS.length)]:DARES[~~(Math.random()*DARES.length)];
+    cls=isTr?'rtype rt':'rtype rd';label=isTr?'TRUTH':'DARE';
+  } else {
+    q=YNS[~~(Math.random()*YNS.length)];cls='rtype ry';label='YES or NO?';
+  }
+  document.getElementById('offRWho').textContent='🎯 Giliran: '+name;
+  document.getElementById('offRType').textContent=label;
+  document.getElementById('offRType').className=cls;
+  document.getElementById('offRText').textContent=q;
+  if(offMode==='tod'){
+    document.getElementById('offRAction').innerHTML=`<button class="btn boutline" onclick="document.getElementById('offRes').classList.remove('on')">Lanjut ➜</button>`;
+  } else {
+    document.getElementById('offRAction').innerHTML=`<div class="ynrow"><button class="yyes" onclick="offYN('YES')">✅ YES</button><button class="yno" onclick="offYN('NO')">❌ NO</button></div>`;
+  }
+  document.getElementById('offRes').classList.add('on');
+}
+function offYN(ans){
+  const orig=document.getElementById('offRText').textContent;
+  document.getElementById('offRText').innerHTML=`<span style="opacity:.5;font-size:13px">${orig}</span><br><br><span style="font-size:28px">${ans==='YES'?'✅':'❌'}</span> <span style="font-size:20px;font-weight:900">${ans}!</span>`;
+  document.getElementById('offRAction').innerHTML=`<button class="btn boutline" onclick="document.getElementById('offRes').classList.remove('on')">Lanjut ➜</button>`;
+}
+
+// ─────────────────────────────────────────
+// INTEGRASI FIREBASE REALTIME DATABASE
+// ─────────────────────────────────────────
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, update, off } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBxCe9akWg-pBjzcHmCzOhMbQzJ6ebinAA",
+  authDomain: "dsanid-4fe71.firebaseapp.com",
+  databaseURL: "https://dsanid-4fe71-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dsanid-4fe71",
+  storageBucket: "dsanid-4fe71.firebasestorage.app",
+  messagingSenderId: "775640152120",
+  appId: "1:775640152120:web:60b0a4b7d902b6ab178ecd"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ─────────────────────────────────────────
+// ONLINE STATE & LOGIC
+// ─────────────────────────────────────────
+let myName='', roomCode='', isHost=false, onPlayers=[], selGame='suit', selPunishType='tod', loserName='';
+let roomRef = null;
+
+function genCode(){return 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('').sort(()=>Math.random()-.5).slice(0,4).join('');}
+function showAlert(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3000);}
+
+async function onCreate(){
+  myName = document.getElementById('lbName').value.trim();
+  if(!myName){showAlert('lbAlert','Masukkan namamu!');return;}
+  isHost = true; roomCode = genCode(); onPlayers = [myName];
+  roomRef = ref(db, 'rooms/' + roomCode);
+  await set(roomRef, { players: onPlayers, game: 'suit', started: false, host: myName });
+  enterWait();
+}
+
+async function onJoin(){
+  myName = document.getElementById('lbName').value.trim();
+  const c = document.getElementById('lbCode').value.trim().toUpperCase();
+  if(!myName){showAlert('lbAlert','Masukkan namamu!');return;}
+  if(c.length!==4){showAlert('lbAlert','Kode harus 4 huruf!');return;}
+  roomCode = c; roomRef = ref(db, 'rooms/' + roomCode);
+  const snapshot = await get(roomRef);
+  if(!snapshot.exists()){showAlert('lbAlert','Room tidak ditemukan!');return;}
+  const d = snapshot.val();
+  if(d.started){showAlert('lbAlert','Game sudah dimulai!');return;}
+  if(d.players.includes(myName)){showAlert('lbAlert','Nama sudah dipakai!');return;}
+  isHost = false; d.players.push(myName);
+  await set(roomRef, d); onPlayers = d.players;
+  enterWait();
+}
+
+function enterWait(){
+  document.getElementById('wCode').textContent = roomCode;
+  document.getElementById('wHostBtn').style.display = isHost ? 'block' : 'none';
+  document.getElementById('wGuestMsg').style.display = isHost ? 'none' : 'block';
+  go('pg-wait');
+  onValue(roomRef, (snapshot) => {
+    const d = snapshot.val(); if(!d) return;
+    onPlayers = d.players; selGame = d.game || 'suit';
+    document.getElementById('wCount').textContent = onPlayers.length;
+    document.getElementById('wPlayers').innerHTML = onPlayers.map(p=>
+      `<div class="chip"><span class="dot"></span>${p}${p===myName?' (kamu)':''}</div>`).join('');
+    document.querySelectorAll('.gopt').forEach(el=>el.classList.remove('gs'));
+    document.getElementById('go-'+selGame)?.classList.add('gs');
+    if(d.started){ off(roomRef); startGame(); }
+  });
+}
+
+function onSelGame(g){
+  selGame = g;
+  document.querySelectorAll('.gopt').forEach(el=>el.classList.remove('gs'));
+  document.getElementById('go-'+g)?.classList.add('gs');
+  if(isHost){ update(ref(db, 'rooms/' + roomCode), { game: g }); }
+}
+function onStart(){ if(isHost){ update(ref(db, 'rooms/' + roomCode), { started: true }); } }
+async function leaveRoom(){
+  if(roomRef) off(roomRef);
+  if(!isHost){
+    const snapshot = await get(ref(db, 'rooms/' + roomCode));
+    if(snapshot.exists()){
+      const d = snapshot.val(); d.players = d.players.filter(p=>p!==myName);
+      await set(ref(db, 'rooms/' + roomCode), d);
+    }
+  }
+  go('pg-lobby');
+}
+function startGame(){ if(selGame==='suit') initSuit(); else initTK(); }
+
+// ─────────────────────────────────────────
+// SUIT GAME
+// ─────────────────────────────────────────
+let suitAlive=[],suitRound=1,suitChoices={},suitMyChoice='',suitRevealed=false;
+function initSuit(){ suitAlive=[...onPlayers];suitRound=1;suitChoices={};suitMyChoice='';suitRevealed=false; go('pg-suit'); renderSuit(); }
+function renderSuit(){
+  document.getElementById('sRound').textContent='Ronde '+suitRound;
+  document.getElementById('sStatus').textContent=suitMyChoice?`Kamu pilih ${suitMyChoice} — tunggu semua pilih!`:'Pilih pilihan kamu!';
+  document.getElementById('sPlayers').innerHTML=suitAlive.map(p=>{
+    const chosen=suitRevealed?suitChoices[p]||'?':(suitChoices[p]?'✅':'❓');
+    return `<div class="suit-pcard" id="spc-${p}"><div class="spname">${p}${p===myName?' 👤':''}</div><div class="choice">${chosen}</div><div class="spscore">${suitRevealed?suitChoices[p]||'-':''}</div></div>`;
+  }).join('');
+  ['rock','paper','scissors'].forEach(k=>{ const el=document.getElementById('sc-'+k); if(el)el.disabled=!!suitMyChoice&&!suitRevealed; });
+  document.getElementById('sBtns').style.display=suitRevealed?'none':'flex';
+  if(suitRevealed)document.getElementById('sReveal').classList.add('on'); else document.getElementById('sReveal').classList.remove('on');
+}
+function suitPick(sym){
+  if(suitMyChoice)return; suitMyChoice=sym; suitChoices[myName]=sym;
+  suitAlive.filter(p=>p!==myName).forEach(p=>{ const opts=['✊','✋','✌️'];suitChoices[p]=opts[~~(Math.random()*3)]; });
+  suitRevealed=true;
+  document.querySelectorAll('.suit-choice').forEach(b=>b.classList.remove('picked'));
+  const map={'✊':'rock','✋':'paper','✌️':'scissors'}; document.getElementById('sc-'+map[sym])?.classList.add('picked');
+  const result=suitCalc(); document.getElementById('sRevealContent').innerHTML=result.msg;
+  if(result.loser){document.getElementById('sNextBtn').textContent='💀 Lihat Hukuman!';document.getElementById('sNextBtn').onclick=()=>showPunish(result.loser);}
+  else{document.getElementById('sNextBtn').textContent='Lanjut ➜';document.getElementById('sNextBtn').onclick=suitNext;}
+  renderSuit();
+}
+function suitCalc(){
+  const beats={'✊':'✌️','✋':'✊','✌️':'✋'}; const choices=Object.entries(suitChoices); const unique=[...new Set(choices.map(([,v])=>v))];
+  if(unique.length===1||unique.length===3){ return{msg:`<span style="font-size:22px;font-weight:800;color:var(--y)">🤝 SERI! Ulangi!</span>`,loser:null}; }
+  let losers=[],winners=[];
+  choices.forEach(([name,choice])=>{ const loses=choices.some(([,oc])=>beats[oc]===choice); if(loses)losers.push(name);else winners.push(name); });
+  if(losers.length===0)return{msg:`<span style="font-weight:800;color:var(--y)">🤝 SERI!</span>`,loser:null};
+  const loser=losers[~~(Math.random()*losers.length)]; const winnerList=winners.join(', ')||'semua';
+  return{msg:`<div style="font-size:16px;font-weight:800;margin-bottom:8px;color:var(--g)">🏆 Menang: ${winnerList}</div><div style="font-size:16px;font-weight:800;color:var(--r)">💀 Kalah: <span style="font-size:22px">${loser}</span></div>`,loser};
+}
+function suitNext(){ suitRound++;suitChoices={};suitMyChoice='';suitRevealed=false; document.getElementById('sReveal').classList.remove('on'); renderSuit(); }
+
+// ─────────────────────────────────────────
+// TEBAK KATA
+// ─────────────────────────────────────────
+const WORDS=[
+  {w:'KUCING',h:'Hewan peliharaan yang suka tidur'}, {w:'PANTAI',h:'Tempat bermain ombak dan pasir'}, {w:'BINTANG',h:'Bersinar di langit malam'},
+  {w:'MANGGA',h:'Buah tropis yang manis'}, {w:'KOMPUTER',h:'Alat elektronik untuk bekerja'}, {w:'SEPATU',h:'Dipakai di kaki'},
+  {w:'KAMERA',h:'Alat untuk memotret'}, {w:'GUNUNG',h:'Lebih tinggi dari bukit'}, {w:'BUNGA',h:'Harum dan indah di taman'},
+  {w:'SEKOLAH',h:'Tempat belajar'}, {w:'PESAWAT',h:'Transportasi di udara'}, {w:'KELINCI',h:'Hewan berbulu dengan telinga panjang'},
+  {w:'PIANO',h:'Alat musik dengan tuts hitam putih'}, {w:'MOBIL',h:'Kendaraan beroda empat'}, {w:'NANAS',h:'Buah berduri di luar'}
+];
+let tkWord='',tkHint='',tkGuessed=[],tkWrong=[],tkMaxWrong=6,tkCurrentGuesser='',tkEliminated=[],tkTebakers=[],tkRound=1;
+const HANGMAN=['🙂','😬','😰','😨','😱','💀'];
+function initTK(){ tkTebakers=[...onPlayers];tkEliminated=[];tkRound=1; go('pg-tk'); tkNewRound(); }
+function tkNewRound(){ const wp=WORDS[~~(Math.random()*WORDS.length)]; tkWord=wp.w; tkHint=wp.h; tkGuessed=[]; tkWrong=[]; tkCurrentGuesser=''; document.getElementById('tkResultCard').style.display='none'; document.getElementById('tkKeyboard').style.pointerEvents='none'; renderTK(); }
+function renderTK(){
+  const idx=Math.min(tkWrong.length,HANGMAN.length-1); document.getElementById('tkHang').textContent=HANGMAN[idx];
+  document.getElementById('tkLives').innerHTML=Array(tkMaxWrong-tkWrong.length).fill('❤️').join('')+Array(tkWrong.length).fill('🖤').join('');
+  document.getElementById('tkHint').textContent='Petunjuk: '+tkHint;
+  document.getElementById('tkBlanks').innerHTML=tkWord.split('').map(l=>{ const g=tkGuessed.includes(l);const w=tkWrong.includes(l); return`<div class="tk-blank${g?' filled':w?' wrong':''}">${g?l:''}</div>`; }).join('');
+  document.getElementById('tkTebakers').innerHTML=tkTebakers.map(p=>{ const elim=tkEliminated.includes(p); const sel=p===tkCurrentGuesser; return`<button class="tk-tebaker${elim?' telim':sel?' tsel':''}" onclick="tkSelectGuesser('${p}')">${p}${elim?' ❌':p===myName?' 👤':''}</button>`; }).join('');
+  document.getElementById('tkKeyboard').innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>{ const right=tkGuessed.includes(l),wrong=tkWrong.includes(l); return`<button class="tk-key${right?' kright':wrong?' kwrong':''}" onclick="tkGuess('${l}')" ${right||wrong?'disabled':''}>${l}</button>`; }).join('');
+}
+function tkSelectGuesser(name){ if(tkEliminated.includes(name))return; tkCurrentGuesser=name; document.getElementById('tkKeyboard').style.pointerEvents='auto'; renderTK(); }
+function tkGuess(letter){
+  if(!tkCurrentGuesser){alert('Pilih dulu siapa yang menebak!');return;}
+  if(tkWord.includes(letter)){ tkGuessed.push(letter); } else { tkWrong.push(letter); if(tkWrong.length>=tkMaxWrong){ tkEliminated.push(tkCurrentGuesser);tkCurrentGuesser=''; document.getElementById('tkKeyboard').style.pointerEvents='none'; } }
+  renderTK();checkTKEnd();
+}
+function checkTKEnd(){
+  const won=tkWord.split('').every(l=>tkGuessed.includes(l)); const activePlayers=tkTebakers.filter(p=>!tkEliminated.includes(p));
+  if(won){
+    const winner=tkCurrentGuesser||activePlayers[0]||myName; document.getElementById('tkResultCard').style.display='block';
+    document.getElementById('tkResultCard').innerHTML=`<div style="font-size:17px;font-weight:800;margin-bottom:.75rem">🎉 Kata: <span style="color:var(--c)">${tkWord}</span><br><span style="color:var(--g)">Berhasil ditebak!</span></div><button class="btn bred" onclick="showPunish('${winner}')">💀 Hukum!</button><br><br><button class="btn boutline" onclick="tkNextRound()">🔄 Ronde Lagi</button>`;
+  } else if(activePlayers.length===0){
+    document.getElementById('tkResultCard').style.display='block'; const loser=tkEliminated[tkEliminated.length-1]||onPlayers[0];
+    document.getElementById('tkResultCard').innerHTML=`<div style="font-size:17px;font-weight:800;margin-bottom:.75rem">😭 Kata: <span style="color:var(--r)">${tkWord}</span><br><span style="color:var(--r)">Tidak ada yang berhasil menebak!</span></div><button class="btn bred" onclick="showPunish('${loser}')">💀 Hukum ${loser}!</button><br><br><button class="btn boutline" onclick="tkNextRound()">🔄 Ronde Lagi</button>`;
+  }
+}
+function tkNextRound(){tkRound++;tkEliminated=[];tkNewRound();}
+
+// ─────────────────────────────────────────
+// PUNISHMENT BANK DATA (DAN YANG INI JUGA TETEP AMAN)
+// ─────────────────────────────────────────
+const PU_TRUTHS=["Apa hal paling memalukan yang pernah kamu lakukan?",
+"Pernah berbohong ke orang yang kamu percaya? Soal apa?",
+"Apa rahasia terbesar yang belum pernah kamu ceritakan ke siapapun?",
+"Siapa yang paling kamu hindari di sini dan kenapa?",
+"Apa hal paling bodoh yang pernah kamu lakukan karena cinta?",
+"Pernah jatuh cinta sama orang yang nggak kenal kamu?",
+
+"Apa hal paling kocak yang pernah kamu lakukan demi perhatian?",
+
+"Pernah pura-pura sibuk biar nggak diganggu?",
+
+"Apa hal paling absurd yang pernah kamu bayangkan?",
+
+"Pernah salah tingkah di depan crush?",
+
+"Apa hal paling bikin kamu insecure?",
+
+"Pernah stalking orang random di media sosial?",
+
+"Apa hal paling aneh yang pernah kamu koleksi?",
+
+"Pernah pura-pura nggak peduli padahal peduli banget?",
+
+"Apa hal paling bikin kamu malu di sekolah/kerja?",
+
+"Pernah bikin skenario cinta di kepala sendiri?",
+
+"Apa hal paling random yang pernah kamu lakukan saat bosan?",
+
+"Pernah senyum-senyum sendiri gara-gara ingat seseorang?",
+
+"Apa hal paling bikin kamu ketawa sampai sakit perut?",
+
+"Pernah pura-pura nggak suka padahal suka banget?",
+
+"Apa hal paling aneh yang pernah kamu lakukan saat sendirian?",
+
+"Pernah ngirim chat ke orang yang salah?",
+
+"Apa hal paling bikin kamu deg-degan?",
+
+"Pernah mimpi absurd tentang orang yang kamu kenal?",
+
+"Apa hal paling bikin kamu bahagia sederhana?",
+
+"Pernah pura-pura nggak cemburu padahal cemburu?",
+
+"Apa hal paling bikin kamu takut ketahuan?",
+
+"Pernah bikin playlist khusus buat orang yang kamu suka?",
+
+"Apa hal paling bikin kamu gagal move on?",
+
+"Pernah pura-pura sakit biar nggak sekolah/kerja?",
+
+"Apa hal paling bikin kamu merasa spesial?",
+
+"Pernah salah panggil nama orang yang kamu suka?",
+
+"Apa hal paling bikin kamu senyum sendiri?",
+
+"Pernah pura-pura nggak kenal padahal kenal?",
+
+"Apa hal paling absurd yang pernah kamu percaya?",
+];
+const PU_DARES=["Lakukan 15 push-up sekarang!",
+"Telepon seseorang dan bilang 'aku cinta kamu' tanpa penjelasan!",
+"Post foto muka paling aneh ke story selama 15 menit!",
+"Minta nomor HP orang asing yang kamu temui berikutnya!",
+"Nyanyi lagu dengan suara sekeras mungkin selama 1 menit!",
+"Nyanyi lagu anak-anak dengan gaya rock.",
+
+"Kirim pesan “Aku lapar” ke orang random di kontak.",
+
+"Joget TikTok di depan kamera sekarang",
+
+"Tirukan suara hewan selama 1 menit.",
+
+"Kirim emoji random ke 5 orang di chat",
+
+"Bikin pantun dadakan tentang cinta.",
+
+"Nyanyi lagu romantis ke teman di sebelahmu.",
+
+"Kirim pesan “Aku kangen kamu” ke sahabat.",
+
+"Tirukan gaya artis terkenal.",
+
+"Joget sambil lompat-lompat.",
+
+"Kirim pesan “Aku sayang kamu” ke orang tua.",
+
+"Nyanyi lagu nasional dengan gaya rap.",
+
+"Kirim pesan “Aku butuh kamu” ke teman dekat.",
+
+"Bikin status “Aku jomblo bahagia”.",
+
+"Tirukan gaya orang marah.",
+
+"Joget sambil tutup mata.",
+
+"nyanyi lagu sedih dengan gaya bahagia.",
+
+"Tirukan gaya orang nangis.",
+
+"Kirim pesan “Aku butuh pelukan” ke sahabat.",
+
+"Joget sambil pura-pura jadi robot.",
+
+"Nyanyi lagu dangdut dengan gaya opera.",
+
+"Tirukan gaya orang tidur.",
+
+"Kirim pesan “Aku cinta kamu” ke crush.",
+
+"Joget sambil pura-pura jadi hewan.",
+
+"Nyanyi lagu anak-anak dengan gaya metal.",
+
+"Tirukan gaya orang bingung.",
+
+"Kirim pesan “Aku cinta kamu” ke orang random.",
+
+"Joget sambil pura-pura jadi artis.",
+
+"Nyanyi lagu sedih dengan gaya komedi.",
+
+"Tirukan gaya orang jatuh cinta.",
+
+];
+const PU_YNS=["Pernah punya perasaan ke salah satu orang di sini?",
+"Pernah bohong soal sesuatu yang besar ke orang tuamu?",
+"Kalau bisa ulang waktu, kamu mau mengubah sesuatu di masa lalu?",
+"Pernah menangis karena seseorang di sini?",
+"Ada hal yang kamu sembunyikan dari semua orang di sini sekarang?",
+"Pernah jatuh cinta pada pandangan pertama?",
+
+"Pernah senyum-senyum sendiri gara-gara ingat seseorang?",
+
+"Pernah pura-pura cuek padahal suka?",
+
+"Pernah stalking media sosial gebetan?",
+
+"Pernah salah tingkah di depan orang yang kamu suka?",
+
+"Pernah pura-pura nggak peduli padahal cemburu?",
+
+"Pernah ngirim chat random cuma biar bisa ngobrol sama dia?",
+
+"Pernah bikin playlist khusus buat orang yang kamu suka?",
+
+"pernah mimpi absurd tentang crush?",
+
+"Pernah berharap dapat pesan romantis dari dia?",
+
+"Pernah pura-pura nggak suka padahal jatuh cinta?",
+
+"Pernah deg-degan cuma gara-gara lihat dia online?",
+
+"Pernah nulis nama dia di notes?",
+
+"Pernah bayangin kencan absurd (misalnya makan bakso di luar angkasa)?",
+
+"Pernah senyum sendiri gara-gara lihat fotonya?",
+
+"Pernah pura-pura sibuk biar nggak diganggu?",
+
+"Pernah pura-pura nggak kenal padahal kenal?",
+
+"Pernah pura-pura nggak cemburu padahal cemburu?",
+
+"Pernah pura-pura nggak suka padahal suka banget?",
+
+"Pernah pura-pura nggak peduli padahal peduli banget?",
+
+"Pernah pura-pura nggak dengar padahal dengar?",
+
+"Pernah pura-pura nggak ngerti padahal ngerti?",
+
+"Pernah pura-pura nggak lihat padahal lihat?",
+
+"Pernah pura-pura nggak mau padahal mau?",
+
+"Pernah pura-pura nggak bisa padahal bisa?",
+
+"Pernah pura-pura nggak ingat padahal ingat?",
+
+"Pernah pura-pura nggak kenal padahal kenal banget?",
+
+"Pernah pura-pura nggak suka padahal cinta?",
+
+"Pernah pura-pura nggak peduli padahal sayang?",
+
+"pernah pura-pura nggak ada padahal ada?",
+];
+function showPunish(name){ loserName=name; document.getElementById('puLoser').textContent=name+' 💀'; document.getElementById('puCard').classList.remove('on'); selPunish('tod'); go('pg-punish'); }
+function selPunish(type){ selPunishType=type; document.querySelectorAll('.pu-opt').forEach(el=>el.classList.remove('ps')); document.getElementById('pu-'+type)?.classList.add('ps'); }
+
+async function execPunish(){
+  const card=document.getElementById('puCard'); card.classList.add('on');
+  document.getElementById('puWho').textContent=`💀 Hukuman untuk: ${loserName}`;
+  document.getElementById('puType').textContent=''; document.getElementById('puText').textContent=''; document.getElementById('puBtns').innerHTML='';
+  document.getElementById('puLoad').style.display='block';
+  const isTOD=selPunishType==='tod'; const isTruth=isTOD?Math.random()<.5:false; const isYN=selPunishType==='yn';
+  let label='',cls='',prompt='';
+  if(isYN){ label='YES or NO?';cls='pu-type py'; prompt=`Buat pertanyaan Yes or No yang sangat mengungkap dan personal sebagai hukuman untuk ${loserName} karena kalah dalam game. Bahasa Indonesia, jujur, sedikit memalukan. Jawab HANYA pertanyaannya saja. 1 kalimat.`; }
+  else if(isTruth){ label='TRUTH';cls='pu-type pt'; prompt=`Buat pertanyaan Truth yang mengungkap dan memalukan sebagai hukuman untuk ${loserName} yang kalah dalam game. Bahasa Indonesia. Jawab HANYA pertanyaannya. Maksimal 2 kalimat.`; }
+  else { label='DARE';cls='pu-type pd2'; prompt=`Buat tantangan Dare yang seru, lucu, tidak berbahaya, sebagai hukuman untuk ${loserName} yang kalah dalam game. Bahasa Indonesia. Jawab HANYA tantangannya. Maksimal 2 kalimat.`; }
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json(); const text=data.content?.map(c=>c.text||'').join('')||'Gagal memuat.';
+    document.getElementById('puLoad').style.display='none'; document.getElementById('puType').textContent=label; document.getElementById('puType').className=cls; document.getElementById('puText').textContent=text.trim(); renderPuBtns();
+  } catch(e){
+    document.getElementById('puLoad').style.display='none'; let fb='';
+    if(isYN)fb=PU_YNS[~~(Math.random()*PU_YNS.length)]; else if(isTruth)fb=PU_TRUTHS[~~(Math.random()*PU_TRUTHS.length)]; else fb=PU_DARES[~~(Math.random()*PU_DARES.length)];
+    document.getElementById('puType').textContent=label; document.getElementById('puType').className=cls; document.getElementById('puText').textContent=fb; renderPuBtns();
+  }
+}
+function renderPuBtns(){ document.getElementById('puBtns').innerHTML=`<button class="btn bgreen bsm" onclick="punishDone()">✅ Selesai!</button><button class="btn boutline bsm" onclick="execPunish()">🔄 Ganti</button>`; }
+function punishDone(){ if(selGame==='suit') initSuit(); else initTK(); }
+
+// Expose functions to window because of module type
+window.go = go; window.offTab = offTab; window.offAdd = offAdd; window.offRm = offRm; window.offDoSpin = offDoSpin; window.offYN = offYN;
+window.onCreate = onCreate; window.onJoin = onJoin; window.onSelGame = onSelGame; window.onStart = onStart; window.leaveRoom = leaveRoom;
+window.suitPick = suitPick; window.suitNext = suitNext; window.tkSelectGuesser = tkSelectGuesser; window.tkGuess = tkGuess; window.tkNextRound = tkNextRound;
+window.showPunish = showPunish; window.selPunish = selPunish; window.execPunish = execPunish; window.punishDone = punishDone;
+
+</script>
+</body>
+</html>
